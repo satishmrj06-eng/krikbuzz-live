@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Krikbuzz Live - live cricket match centre</title>
+  <meta name="description" content="Real-time ball-by-ball cricket with AI commentary, over predictions, fan chat and Ask the match.">
+  <meta name="theme-color" content="#0b1410">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="currentColor"/><path d="M7 21c6-1 12-7 14-14" stroke="#0b1410" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M10 25c7-1 14-8 15-15" stroke="#0b1410" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".6"/></svg>
+      <span>Krikbuzz <b>Live</b></span></div>
+    <div class="top-right">
+      <span id="conn" class="pill pill-wait" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="connText">Connecting</span></span>
+      <button id="alertsBtn" class="icon-btn" type="button" aria-pressed="false" aria-label="Wicket alerts off" title="Wicket alerts">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22Zm7-6.2V11a7 7 0 0 0-5-6.7V3.5a2 2 0 0 0-4 0v.8A7 7 0 0 0 5 11v4.8l-2 2v1h18v-1l-2-2Z"/></svg>
+      </button>
+      <button id="authBtn" class="btn btn-ghost" type="button">Log in</button>
+    </div>
+  </header>
+
+  <div id="offlineBanner" class="banner" role="status" hidden></div>
+
+  <main id="main" tabindex="-1">
+    <div class="shell">
+      <aside class="side" aria-label="Match">
+        <label class="sr-only" for="matchPick">Choose match</label>
+        <select id="matchPick" class="select"></select>
+        <section id="scoreboard" class="card score" aria-label="Scoreboard" aria-busy="true">
+          <div class="skel skel-lg"></div><div class="skel"></div><div class="skel skel-sm"></div>
+        </section>
+        <section id="summaries" class="summaries" aria-label="Innings summaries" hidden></section>
+      </aside>
+
+      <section class="content" aria-label="Match centre">
+        <div class="tabs" role="tablist" aria-label="Match sections">
+          <button role="tab" id="tab-feed" aria-controls="panel-feed" aria-selected="true" data-tab="feed">Live</button>
+          <button role="tab" id="tab-predict" aria-controls="panel-predict" aria-selected="false" tabindex="-1" data-tab="predict">Predict</button>
+          <button role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1" data-tab="board">Leaders</button>
+          <button role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1" data-tab="chat">Chat</button>
+          <button role="tab" id="tab-ask" aria-controls="panel-ask" aria-selected="false" tabindex="-1" data-tab="ask">Ask</button>
+          <button role="tab" id="tab-card" aria-controls="panel-card" aria-selected="false" tabindex="-1" data-tab="card">Scorecard</button>
+        </div>
+
+        <div role="tabpanel" id="panel-feed" aria-labelledby="tab-feed" class="panel" tabindex="0"></div>
+        <div role="tabpanel" id="panel-predict" aria-labelledby="tab-predict" class="panel" tabindex="0" hidden></div>
+        <div role="tabpanel" id="panel-board" aria-labelledby="tab-board" class="panel" tabindex="0" hidden></div>
+        <div role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" class="panel" tabindex="0" hidden></div>
+        <div role="tabpanel" id="panel-ask" aria-labelledby="tab-ask" class="panel" tabindex="0" hidden></div>
+        <div role="tabpanel" id="panel-card" aria-labelledby="tab-card" class="panel" tabindex="0" hidden></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <div id="sr-score" class="sr-only" role="status" aria-live="polite"></div>
+
+  <dialog id="authDlg" aria-labelledby="authTitle">
+    <form method="dialog" id="authForm" novalidate>
+      <h2 id="authTitle">Log in</h2>
+      <p class="muted" id="authLead">Log in to predict overs, chat and climb the leaderboard.</p>
+      <label id="nameRow" for="fName" hidden>Display name
+        <input id="fName" name="name" autocomplete="nickname" maxlength="40">
+      </label>
+      <label for="fEmail">Email
+        <input id="fEmail" name="email" type="email" autocomplete="email" required>
+      </label>
+      <label for="fPass">Password
+        <input id="fPass" name="password" type="password" autocomplete="current-password" minlength="6" required>
+      </label>
+      <p id="authErr" class="err" role="alert" hidden></p>
+      <div class="row">
+        <button class="btn btn-primary" id="authSubmit" type="submit">Log in</button>
+        <button class="btn btn-ghost" type="button" id="authCancel">Cancel</button>
+      </div>
+      <p class="muted center"><button class="link" type="button" id="authSwitch">New here? Create an account</button></p>
+    </form>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
