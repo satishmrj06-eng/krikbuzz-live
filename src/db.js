@@ -1,7 +1,29 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite');   // built into Node >= 22.13: no native compile step, works on Windows out of the box
+
+/** DatabaseSync + the two helpers the rest of the code uses: pragma() and transaction() (with .immediate). */
+class Db extends DatabaseSync {
+  pragma(text) { this.exec(`PRAGMA ${text}`); }
+
+  transaction(fn) {
+    const wrap = (mode) => (...args) => {
+      this.exec(`BEGIN ${mode}`);
+      try {
+        const out = fn(...args);
+        this.exec('COMMIT');
+        return out;
+      } catch (e) {
+        try { this.exec('ROLLBACK'); } catch { /* already rolled back */ }
+        throw e;
+      }
+    };
+    const run = wrap('DEFERRED');
+    run.immediate = wrap('IMMEDIATE');
+    return run;
+  }
+}
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -98,7 +120,7 @@ CREATE TABLE IF NOT EXISTS push_subs (
 
 function openDb(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
-  const db = new Database(file);
+  const db = new Db(file);
   db.pragma('journal_mode = WAL');
   db.pragma('busy_timeout = 5000');
   db.pragma('synchronous = NORMAL');

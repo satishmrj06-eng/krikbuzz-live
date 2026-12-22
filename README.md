@@ -11,13 +11,13 @@ npm test                                   # 33 tests: unit + contract + realtim
 node scripts/loadtest.js http://localhost:3000 50 10   # N clients, every ball within 1 s, then reconnect replay
 ```
 
-Requires Node 22+. No build step. Works with **no API keys** (deterministic AI fallbacks); set `GROQ_API_KEY`,
+Requires Node 22.13+ (uses the built-in `node:sqlite`, so nothing is compiled and Windows works out of the box). No build step. Works with **no API keys** (deterministic AI fallbacks); set `GROQ_API_KEY`,
 `GEMINI_API_KEY` or `OPENROUTER_API_KEY` to enable the LLM paths.
 
 ## Architecture
 
 ```
- browser (PWA) ──REST──▶ Express API ──▶ SQLite (users, balls, predictions, chat, summaries)
+ browser (PWA) ──REST──▶ Express API ──▶ SQLite via node:sqlite (users, balls, predictions, chat, summaries)
       ▲  └──WebSocket /ws?matchId&since──┐        ▲
       │                                  ▼        │
       └────────────────────────────── WS Hub ◀── Bus ◀── Simulator (demo + admin matches) ──▶ AI (commentary, summary)
