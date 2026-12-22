@@ -1,0 +1,24 @@
+# Two app instances + Redis pub/sub behind nginx (G1). Both instances share one SQLite file on a volume
+# (fine on a single host; use Postgres for multi-host - see README "What breaks first").
+services:
+  redis:
+    image: redis:7-alpine
+  app1: &app
+    build: .
+    environment: &env
+      REDIS_URL: redis://redis:6379
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes: ["data:/data"]
+    depends_on: [redis]
+  app2:
+    <<: *app
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on: [app1, app2]
+volumes:
+  data:

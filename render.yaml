@@ -1,0 +1,14 @@
+# One-click deploy on Render (single instance; add a Redis + 2nd instance for G1)
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/health
+    disk: { name: data, mountPath: /data, sizeGB: 1 }
+    envVars:
+      - { key: DB_PATH, value: /data/krikbuzz.db }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: GROQ_API_KEY, sync: false }
